@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import logoEcoWeb from '../assets/Logo-ecoweb.png.jpeg'
 import { cadastrarUsuario } from '../services/usuarioService'
+import { validarCadastro } from '../utils/validacoes'
 
 function Cadastro() {
   const [nome, setNome] = useState("");
@@ -16,18 +17,16 @@ function Cadastro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!nome.trim() || !email.trim() || !senha || !confirmarSenha || !tipoUsuario) {
-      setErro("Preencha todos os campos.");
-      return;
-    }
+    const erroValidacao = validarCadastro({
+      nome,
+      email,
+      senha,
+      confirmarSenha,
+      tipoUsuario
+    });
 
-    if (senha.length < 8) {
-      setErro("A senha deve ter pelo menos 8 caracteres.");
-      return;
-    }
-
-    if (senha !== confirmarSenha) {
-      setErro("As senhas não coincidem.");
+    if (erroValidacao) {
+      setErro(erroValidacao);
       return;
     }
 
@@ -36,7 +35,7 @@ function Cadastro() {
     try {
       await cadastrarUsuario({
         nome: nome.trim(),
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         senha,
         tipo: tipoUsuario
       });
@@ -63,7 +62,7 @@ function Cadastro() {
           Preencha os dados abaixo para se cadastrar no EcoWeb.
         </p>
 
-        <form className="cadastro-form" onSubmit={handleSubmit}>
+        <form className="cadastro-form" onSubmit={handleSubmit} noValidate>
 
           <label htmlFor="nome">Nome completo</label>
 

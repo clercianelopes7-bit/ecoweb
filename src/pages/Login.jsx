@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
 import { realizarLogin } from "../services/usuarioService";
+import { validarLogin } from "../utils/validacoes";
 
 function Login() {
   const navigate = useNavigate();
@@ -15,8 +16,13 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!email.trim() || !senha) {
-      setErro("Preencha o e-mail e a senha.");
+    const erroValidacao = validarLogin({
+      email,
+      senha
+    });
+
+    if (erroValidacao) {
+      setErro(erroValidacao);
       return;
     }
 
@@ -24,7 +30,7 @@ function Login() {
 
     try {
       const dados = await realizarLogin({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         senha
       });
 
@@ -59,7 +65,11 @@ function Login() {
           className="login-logo"
         />
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form
+          className="login-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
 
           <div className="login-field">
             <label htmlFor="email">Email</label>
