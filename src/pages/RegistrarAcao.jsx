@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { registrarAcao } from "../services/acaoService";
+import { validarAcao } from "../utils/validacoes";
 
 function RegistrarAcao() {
   const [descricao, setDescricao] = useState("");
@@ -10,49 +12,60 @@ function RegistrarAcao() {
     event.preventDefault();
     setMensagem("");
 
-    if (!descricao.trim() || !impactoAmbiental) {
-      setMensagem("Preencha todos os campos obrigatórios.");
+    const erroValidacao = validarAcao({
+      descricao,
+      impactoAmbiental
+    });
+
+    if (erroValidacao) {
+      setMensagem(erroValidacao);
       return;
     }
 
     setEnviando(true);
 
     try {
-      const resposta = await fetch("http://localhost:3000/api/acoes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          descricao: descricao.trim(),
-          impactoAmbiental,
-          usuarioId: 1
-        })
+      const dados = await registrarAcao({
+        descricao: descricao.trim(),
+        impactoAmbiental,
+        usuarioId: 1
       });
 
-      const dados = await resposta.json();
+      setMensagem(
+        dados.mensagem ||
+        "Ação sustentável registrada com sucesso!"
+      );
 
-      if (!resposta.ok) {
-        throw new Error(dados.mensagem || "Erro ao registrar ação.");
-      }
-
-      setMensagem("Ação sustentável registrada com sucesso!");
       setDescricao("");
       setImpactoAmbiental("");
+
     } catch (erro) {
-      setMensagem(`Erro: ${erro.message}`);
+      setMensagem(
+        erro.response?.data?.mensagem ||
+        "Não foi possível registrar a ação. Tente novamente."
+      );
     } finally {
       setEnviando(false);
     }
   }
 
   return (
-    <main style={{ maxWidth: "500px", margin: "40px auto", padding: "20px" }}>
+    <main
+      style={{
+        maxWidth: "500px",
+        margin: "40px auto",
+        padding: "20px"
+      }}
+    >
       <h1>🌱 Registrar Ação Sustentável</h1>
+
       <p>Compartilhe uma atitude que ajuda o meio ambiente!</p>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="descricao">Descrição da ação</label>
+      <form onSubmit={handleSubmit} noValidate>
+        <label htmlFor="descricao">
+          Descrição da ação
+        </label>
+
         <textarea
           id="descricao"
           value={descricao}
@@ -60,16 +73,26 @@ function RegistrarAcao() {
           placeholder="Ex.: Separei materiais recicláveis em casa"
           rows="5"
           required
-          style={{ width: "100%", margin: "10px 0 20px" }}
+          style={{
+            width: "100%",
+            margin: "10px 0 20px"
+          }}
         />
 
-        <label htmlFor="impacto">Impacto ambiental</label>
+        <label htmlFor="impacto">
+          Impacto ambiental
+        </label>
+
         <select
           id="impacto"
           value={impactoAmbiental}
           onChange={(event) => setImpactoAmbiental(event.target.value)}
           required
-          style={{ width: "100%", padding: "10px", margin: "10px 0 20px" }}
+          style={{
+            width: "100%",
+            padding: "10px",
+            margin: "10px 0 20px"
+          }}
         >
           <option value="">Selecione o impacto</option>
           <option value="Baixo">Baixo</option>
@@ -82,7 +105,9 @@ function RegistrarAcao() {
         </button>
       </form>
 
-      {mensagem && <p role="status">{mensagem}</p>}
+      {mensagem && (
+        <p role="status">{mensagem}</p>
+      )}
     </main>
   );
 }
