@@ -1,4 +1,3 @@
-
 import './Cadastro.css'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
@@ -13,9 +12,12 @@ function Cadastro() {
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [tipoUsuario, setTipoUsuario] = useState("");
   const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (carregando) return;
 
     const erroValidacao = validarCadastro({
       nome,
@@ -31,6 +33,7 @@ function Cadastro() {
     }
 
     setErro("");
+    setCarregando(true);
 
     try {
       await cadastrarUsuario({
@@ -41,6 +44,7 @@ function Cadastro() {
       });
 
       alert("Cadastro realizado com sucesso!");
+
     } catch (error) {
       console.error("Erro ao cadastrar usuário:", error.message);
 
@@ -48,6 +52,8 @@ function Cadastro() {
         error.response?.data?.mensagem ||
         "Não foi possível conectar à API EcoWeb."
       );
+    } finally {
+      setCarregando(false);
     }
   };
 
@@ -62,7 +68,12 @@ function Cadastro() {
           Preencha os dados abaixo para se cadastrar no EcoWeb.
         </p>
 
-        <form className="cadastro-form" onSubmit={handleSubmit} noValidate>
+        <form
+          className="cadastro-form"
+          onSubmit={handleSubmit}
+          noValidate
+          aria-busy={carregando}
+        >
 
           <label htmlFor="nome">Nome completo</label>
 
@@ -73,6 +84,7 @@ function Cadastro() {
             placeholder="Digite seu nome"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
+            disabled={carregando}
           />
 
           <label htmlFor="email">E-mail</label>
@@ -84,6 +96,7 @@ function Cadastro() {
             placeholder="Digite seu e-mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={carregando}
           />
 
           <label htmlFor="senha">Senha</label>
@@ -95,6 +108,7 @@ function Cadastro() {
             placeholder="Digite sua senha"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
+            disabled={carregando}
           />
 
           <label htmlFor="confirmarSenha">Confirmar senha</label>
@@ -106,6 +120,7 @@ function Cadastro() {
             placeholder="Confirme sua senha"
             value={confirmarSenha}
             onChange={(e) => setConfirmarSenha(e.target.value)}
+            disabled={carregando}
           />
 
           <label htmlFor="tipoUsuario">Tipo de usuário</label>
@@ -115,6 +130,7 @@ function Cadastro() {
             name="tipoUsuario"
             value={tipoUsuario}
             onChange={(e) => setTipoUsuario(e.target.value)}
+            disabled={carregando}
           >
             <option value="">Selecione</option>
             <option value="usuario">Usuário</option>
@@ -124,14 +140,23 @@ function Cadastro() {
 
           {erro && <p role="alert" style={{ color: "red" }}>{erro}</p>}
 
-          <button type="submit" className="botao-cadastrar">
-            Cadastrar
+          <button
+            type="submit"
+            className="botao-cadastrar"
+            disabled={carregando}
+          >
+            {carregando ? "Cadastrando..." : "Cadastrar"}
           </button>
 
         </form>
 
         <p className="login-link">
-          Já possui uma conta? <Link to="/login">Entrar</Link>
+          Já possui uma conta?{" "}
+          {carregando ? (
+            <span aria-disabled="true">Entrar</span>
+          ) : (
+            <Link to="/login">Entrar</Link>
+          )}
         </p>
 
       </section>

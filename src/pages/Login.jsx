@@ -1,4 +1,3 @@
-
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -12,9 +11,12 @@ function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (carregando) return;
 
     const erroValidacao = validarLogin({
       email,
@@ -27,6 +29,7 @@ function Login() {
     }
 
     setErro("");
+    setCarregando(true);
 
     try {
       const dados = await realizarLogin({
@@ -53,6 +56,8 @@ function Login() {
         error.response?.data?.mensagem ||
         "Não foi possível realizar o login. Tente novamente."
       );
+    } finally {
+      setCarregando(false);
     }
   };
 
@@ -69,6 +74,7 @@ function Login() {
           className="login-form"
           onSubmit={handleSubmit}
           noValidate
+          aria-busy={carregando}
         >
 
           <div className="login-field">
@@ -79,6 +85,7 @@ function Login() {
               name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={carregando}
             />
           </div>
 
@@ -90,6 +97,7 @@ function Login() {
               name="senha"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
+              disabled={carregando}
             />
           </div>
 
@@ -99,14 +107,19 @@ function Login() {
             </p>
           )}
 
-          <button type="submit" className="btn-entrar">
-            Entrar
+          <button
+            type="submit"
+            className="btn-entrar"
+            disabled={carregando}
+          >
+            {carregando ? "Entrando..." : "Entrar"}
           </button>
 
           <button
             type="button"
             className="btn-criar-conta"
             onClick={() => navigate("/cadastro")}
+            disabled={carregando}
           >
             Criar conta
           </button>

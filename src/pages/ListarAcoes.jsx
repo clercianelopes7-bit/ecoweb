@@ -53,6 +53,7 @@ function ListarAcoes() {
 
   return (
     <main
+      aria-busy={carregando}
       style={{
         maxWidth: "900px",
         margin: "40px auto",
@@ -77,6 +78,7 @@ function ListarAcoes() {
           value={busca}
           onChange={(event) => setBusca(event.target.value)}
           aria-label="Pesquisar ações"
+          disabled={carregando}
           style={{
             padding: "12px",
             flex: "1 1 240px",
@@ -91,6 +93,7 @@ function ListarAcoes() {
             setFiltroImpacto(event.target.value)
           }
           aria-label="Filtrar por impacto ambiental"
+          disabled={carregando}
           style={{
             padding: "12px",
             color: "#222",
@@ -103,12 +106,18 @@ function ListarAcoes() {
           <option value="Alto">Alto</option>
         </select>
 
-        <button type="button" onClick={carregarAcoes}>
-          Atualizar lista
+        <button
+          type="button"
+          onClick={carregarAcoes}
+          disabled={carregando}
+        >
+          {carregando ? "Carregando..." : "Atualizar lista"}
         </button>
       </div>
 
-      {carregando && <p>Carregando ações...</p>}
+      {carregando && (
+        <p role="status">Carregando ações...</p>
+      )}
 
       {erro && (
         <p role="alert" style={{ color: "#ffb3b3" }}>
