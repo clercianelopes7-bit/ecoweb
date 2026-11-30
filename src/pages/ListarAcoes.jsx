@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { listarAcoes } from "../services/acaoService";
 
 function ListarAcoes() {
   const [acoes, setAcoes] = useState([]);
@@ -12,15 +13,7 @@ function ListarAcoes() {
     setErro("");
 
     try {
-      const resposta = await fetch(
-        "http://localhost:3000/api/acoes"
-      );
-
-      if (!resposta.ok) {
-        throw new Error("Não foi possível carregar as ações.");
-      }
-
-      const dados = await resposta.json();
+      const dados = await listarAcoes();
 
       if (!Array.isArray(dados)) {
         throw new Error("Formato de resposta inválido.");
@@ -28,7 +21,12 @@ function ListarAcoes() {
 
       setAcoes(dados);
     } catch (error) {
-      setErro(error.message);
+      setErro(
+        error.response?.data?.mensagem ||
+        (error.response || error.request
+          ? "Não foi possível carregar as ações."
+          : error.message)
+      );
     } finally {
       setCarregando(false);
     }

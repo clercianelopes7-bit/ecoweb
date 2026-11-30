@@ -2,50 +2,63 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
+import { listarAcoes } from "../services/acaoService";
+
 function Dashboard() {
   const navigate = useNavigate();
   const [totalAcoes, setTotalAcoes] = useState(0);
-const [totalConteudos, setTotalConteudos] = useState(0);
-const [carregando, setCarregando] = useState(true);
-const [erro, setErro] = useState("");
-useEffect(() => {
-  async function carregarDashboard() {
-    try {
-      const [respostaAcoes, respostaConteudos] = await Promise.all([
-        fetch("http://localhost:3000/api/acoes"),
-        fetch("http://localhost:3000/api/conteudos"),
-      ]);
+  const [totalConteudos, setTotalConteudos] = useState(0);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
-      if (!respostaAcoes.ok || !respostaConteudos.ok) {
-        throw new Error("Não foi possível carregar os dados do Dashboard.");
+  useEffect(() => {
+    async function carregarDashboard() {
+      try {
+        const [acoes, respostaConteudos] = await Promise.all([
+          listarAcoes(),
+          fetch("http://localhost:3000/api/conteudos"),
+        ]);
+
+        if (!respostaConteudos.ok) {
+          throw new Error(
+            "Não foi possível carregar os dados do Dashboard."
+          );
+        }
+
+        const conteudos = await respostaConteudos.json();
+
+        if (!Array.isArray(acoes) || !Array.isArray(conteudos)) {
+          throw new Error("Formato de resposta inválido.");
+        }
+
+        setTotalAcoes(acoes.length);
+        setTotalConteudos(conteudos.length);
+
+      } catch (error) {
+        setErro(
+          error.response?.data?.mensagem ||
+          error.message ||
+          "Não foi possível carregar os dados do Dashboard."
+        );
+      } finally {
+        setCarregando(false);
       }
-
-      const acoes = await respostaAcoes.json();
-      const conteudos = await respostaConteudos.json();
-
-      setTotalAcoes(acoes.length);
-      setTotalConteudos(conteudos.length);
-    } catch (error) {
-      setErro(error.message);
-    } finally {
-      setCarregando(false);
     }
-  }
 
-  carregarDashboard();
-}, []);
+    carregarDashboard();
+  }, []);
 
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-       <button
-  type="button"
-  className="menu-button"
-  onClick={() => navigate("/conteudos")}
-  aria-label="Ir para conteúdos educacionais"
->
-  ☰
-</button>
+        <button
+          type="button"
+          className="menu-button"
+          onClick={() => navigate("/conteudos")}
+          aria-label="Ir para conteúdos educacionais"
+        >
+          ☰
+        </button>
 
         <div className="logo-area">
           <img src={logoEcoWeb} alt="EcoWeb" />
@@ -59,16 +72,20 @@ useEffect(() => {
         <h1>Bem-vindo ao EcoWeb!</h1>
 
         <section className="resumo-card verde">
-  <span>Ações Registradas</span>
-  <strong>🌿 {carregando ? "..." : erro ? "—" : totalAcoes}</strong>
-</section>
+          <span>Ações Registradas</span>
+          <strong>
+            🌿 {carregando ? "..." : erro ? "—" : totalAcoes}
+          </strong>
+        </section>
 
-<section className="resumo-card claro">
-  <span>Conteúdos Disponíveis</span>
-  <strong>📖 {carregando ? "..." : erro ? "—" : totalConteudos}</strong>
-</section>
+        <section className="resumo-card claro">
+          <span>Conteúdos Disponíveis</span>
+          <strong>
+            📖 {carregando ? "..." : erro ? "—" : totalConteudos}
+          </strong>
+        </section>
 
-{erro && <p role="alert">{erro}</p>}
+        {erro && <p role="alert">{erro}</p>}
 
         <section className="impacto-resumo">
           <div>
@@ -107,4 +124,4 @@ useEffect(() => {
   );
 }
 
-export default Dashboard; 
+export default Dashboard;
