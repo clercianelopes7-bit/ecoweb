@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
 import { listarAcoes } from "../services/acaoService";
+import { listarConteudos } from "../services/conteudoService";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -17,18 +18,10 @@ function Dashboard() {
       setErro("");
 
       try {
-        const [acoes, respostaConteudos] = await Promise.all([
+        const [acoes, conteudos] = await Promise.all([
           listarAcoes(),
-          fetch("http://localhost:3000/api/conteudos"),
+          listarConteudos(),
         ]);
-
-        if (!respostaConteudos.ok) {
-          throw new Error(
-            "Não foi possível carregar os dados do Dashboard."
-          );
-        }
-
-        const conteudos = await respostaConteudos.json();
 
         if (!Array.isArray(acoes) || !Array.isArray(conteudos)) {
           throw new Error("Formato de resposta inválido.");
@@ -40,7 +33,6 @@ function Dashboard() {
       } catch (error) {
         setErro(
           error.response?.data?.mensagem ||
-          error.message ||
           "Não foi possível carregar os dados do Dashboard."
         );
       } finally {
