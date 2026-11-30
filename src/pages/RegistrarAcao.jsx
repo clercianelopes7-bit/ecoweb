@@ -10,6 +10,9 @@ function RegistrarAcao() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (enviando) return;
+
     setMensagem("");
 
     const erroValidacao = validarAcao({
@@ -61,7 +64,11 @@ function RegistrarAcao() {
 
       <p>Compartilhe uma atitude que ajuda o meio ambiente!</p>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={enviando}
+      >
         <label htmlFor="descricao">
           Descrição da ação
         </label>
@@ -73,6 +80,7 @@ function RegistrarAcao() {
           placeholder="Ex.: Separei materiais recicláveis em casa"
           rows="5"
           required
+          disabled={enviando}
           style={{
             width: "100%",
             margin: "10px 0 20px"
@@ -88,6 +96,7 @@ function RegistrarAcao() {
           value={impactoAmbiental}
           onChange={(event) => setImpactoAmbiental(event.target.value)}
           required
+          disabled={enviando}
           style={{
             width: "100%",
             padding: "10px",

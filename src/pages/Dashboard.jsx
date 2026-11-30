@@ -1,4 +1,4 @@
- import "./Dashboard.css";
+import "./Dashboard.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
@@ -13,6 +13,9 @@ function Dashboard() {
 
   useEffect(() => {
     async function carregarDashboard() {
+      setCarregando(true);
+      setErro("");
+
       try {
         const [acoes, respostaConteudos] = await Promise.all([
           listarAcoes(),
@@ -71,14 +74,26 @@ function Dashboard() {
       <main className="dashboard-content">
         <h1>Bem-vindo ao EcoWeb!</h1>
 
-        <section className="resumo-card verde">
+        {carregando && (
+          <p role="status">
+            Carregando dados do Dashboard...
+          </p>
+        )}
+
+        <section
+          className="resumo-card verde"
+          aria-busy={carregando}
+        >
           <span>Ações Registradas</span>
           <strong>
             🌿 {carregando ? "..." : erro ? "—" : totalAcoes}
           </strong>
         </section>
 
-        <section className="resumo-card claro">
+        <section
+          className="resumo-card claro"
+          aria-busy={carregando}
+        >
           <span>Conteúdos Disponíveis</span>
           <strong>
             📖 {carregando ? "..." : erro ? "—" : totalConteudos}
