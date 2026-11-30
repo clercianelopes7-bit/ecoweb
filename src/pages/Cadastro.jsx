@@ -1,9 +1,13 @@
-import './Cadastro.css'
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import logoEcoWeb from '../assets/Logo-ecoweb.png.jpeg'
-import { cadastrarUsuario } from '../services/usuarioService'
-import { validarCadastro } from '../utils/validacoes'
+import "./Cadastro.css";
+import { Link } from "react-router-dom";
+import { useState } from "react";
+import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
+import { cadastrarUsuario } from "../services/usuarioService";
+import { validarCadastro } from "../utils/validacoes";
+import {
+  obterMensagemErro,
+  obterMensagemSucesso
+} from "../utils/mensagens";
 
 function Cadastro() {
   const [nome, setNome] = useState("");
@@ -12,12 +16,16 @@ function Cadastro() {
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [tipoUsuario, setTipoUsuario] = useState("");
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
   const [carregando, setCarregando] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (carregando) return;
+
+    setErro("");
+    setSucesso("");
 
     const erroValidacao = validarCadastro({
       nome,
@@ -32,25 +40,35 @@ function Cadastro() {
       return;
     }
 
-    setErro("");
     setCarregando(true);
 
     try {
-      await cadastrarUsuario({
+      const dados = await cadastrarUsuario({
         nome: nome.trim(),
         email: email.trim().toLowerCase(),
         senha,
         tipo: tipoUsuario
       });
 
-      alert("Cadastro realizado com sucesso!");
+      setSucesso(
+        obterMensagemSucesso(
+          dados,
+          "Cadastro realizado com sucesso!"
+        )
+      );
+
+      setNome("");
+      setEmail("");
+      setSenha("");
+      setConfirmarSenha("");
+      setTipoUsuario("");
 
     } catch (error) {
-      console.error("Erro ao cadastrar usuário:", error.message);
-
       setErro(
-        error.response?.data?.mensagem ||
-        "Não foi possível conectar à API EcoWeb."
+        obterMensagemErro(
+          error,
+          "Não foi possível realizar o cadastro. Tente novamente."
+        )
       );
     } finally {
       setCarregando(false);
@@ -60,7 +78,11 @@ function Cadastro() {
   return (
     <main className="cadastro-container">
       <section className="cadastro-card">
-        <img src={logoEcoWeb} alt="Logo EcoWeb" className="cadastro-logo" />
+        <img
+          src={logoEcoWeb}
+          alt="Logo EcoWeb"
+          className="cadastro-logo"
+        />
 
         <h1>Crie sua conta</h1>
 
@@ -74,7 +96,6 @@ function Cadastro() {
           noValidate
           aria-busy={carregando}
         >
-
           <label htmlFor="nome">Nome completo</label>
 
           <input
@@ -111,7 +132,9 @@ function Cadastro() {
             disabled={carregando}
           />
 
-          <label htmlFor="confirmarSenha">Confirmar senha</label>
+          <label htmlFor="confirmarSenha">
+            Confirmar senha
+          </label>
 
           <input
             type="password"
@@ -123,7 +146,9 @@ function Cadastro() {
             disabled={carregando}
           />
 
-          <label htmlFor="tipoUsuario">Tipo de usuário</label>
+          <label htmlFor="tipoUsuario">
+            Tipo de usuário
+          </label>
 
           <select
             id="tipoUsuario"
@@ -138,7 +163,33 @@ function Cadastro() {
             <option value="gestor">Gestor Ambiental</option>
           </select>
 
-          {erro && <p role="alert" style={{ color: "red" }}>{erro}</p>}
+          {erro && (
+            <p
+              role="alert"
+              style={{
+                color: "#b91c1c",
+                backgroundColor: "#fee2e2",
+                padding: "12px",
+                borderRadius: "8px"
+              }}
+            >
+              {erro}
+            </p>
+          )}
+
+          {sucesso && (
+            <p
+              role="status"
+              style={{
+                color: "#166534",
+                backgroundColor: "#dcfce7",
+                padding: "12px",
+                borderRadius: "8px"
+              }}
+            >
+              ✓ {sucesso}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -147,7 +198,6 @@ function Cadastro() {
           >
             {carregando ? "Cadastrando..." : "Cadastrar"}
           </button>
-
         </form>
 
         <p className="login-link">
@@ -158,7 +208,6 @@ function Cadastro() {
             <Link to="/login">Entrar</Link>
           )}
         </p>
-
       </section>
     </main>
   );

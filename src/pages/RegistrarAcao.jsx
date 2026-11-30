@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { registrarAcao } from "../services/acaoService";
 import { validarAcao } from "../utils/validacoes";
+import {
+  obterMensagemErro,
+  obterMensagemSucesso
+} from "../utils/mensagens";
 
 function RegistrarAcao() {
   const [descricao, setDescricao] = useState("");
   const [impactoAmbiental, setImpactoAmbiental] = useState("");
-  const [mensagem, setMensagem] = useState("");
+  const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
   const [enviando, setEnviando] = useState(false);
 
   async function handleSubmit(event) {
@@ -13,7 +18,8 @@ function RegistrarAcao() {
 
     if (enviando) return;
 
-    setMensagem("");
+    setErro("");
+    setSucesso("");
 
     const erroValidacao = validarAcao({
       descricao,
@@ -21,7 +27,7 @@ function RegistrarAcao() {
     });
 
     if (erroValidacao) {
-      setMensagem(erroValidacao);
+      setErro(erroValidacao);
       return;
     }
 
@@ -34,18 +40,22 @@ function RegistrarAcao() {
         usuarioId: 1
       });
 
-      setMensagem(
-        dados.mensagem ||
-        "Ação sustentável registrada com sucesso!"
+      setSucesso(
+        obterMensagemSucesso(
+          dados,
+          "Ação sustentável registrada com sucesso!"
+        )
       );
 
       setDescricao("");
       setImpactoAmbiental("");
 
-    } catch (erro) {
-      setMensagem(
-        erro.response?.data?.mensagem ||
-        "Não foi possível registrar a ação. Tente novamente."
+    } catch (error) {
+      setErro(
+        obterMensagemErro(
+          error,
+          "Não foi possível registrar a ação. Tente novamente."
+        )
       );
     } finally {
       setEnviando(false);
@@ -109,14 +119,38 @@ function RegistrarAcao() {
           <option value="Alto">Alto</option>
         </select>
 
+        {erro && (
+          <p
+            role="alert"
+            style={{
+              color: "#b91c1c",
+              backgroundColor: "#fee2e2",
+              padding: "12px",
+              borderRadius: "8px"
+            }}
+          >
+            {erro}
+          </p>
+        )}
+
+        {sucesso && (
+          <p
+            role="status"
+            style={{
+              color: "#166534",
+              backgroundColor: "#dcfce7",
+              padding: "12px",
+              borderRadius: "8px"
+            }}
+          >
+            ✓ {sucesso}
+          </p>
+        )}
+
         <button type="submit" disabled={enviando}>
           {enviando ? "Registrando..." : "Registrar ação"}
         </button>
       </form>
-
-      {mensagem && (
-        <p role="status">{mensagem}</p>
-      )}
     </main>
   );
 }
