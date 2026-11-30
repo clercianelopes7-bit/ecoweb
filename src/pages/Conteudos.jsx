@@ -2,46 +2,51 @@ import "./Conteudos.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
+import { listarConteudos } from "../services/conteudoService";
 
 function Conteudos() {
   const navigate = useNavigate();
   const [conteudos, setConteudos] = useState([]);
-const [carregando, setCarregando] = useState(true);
-const [erro, setErro] = useState("");
-useEffect(() => {
-  async function buscarConteudos() {
-    try {
-      const resposta = await fetch("http://localhost:3000/api/conteudos");
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
-      if (!resposta.ok) {
-        throw new Error("Não foi possível carregar os conteúdos.");
+  useEffect(() => {
+    async function buscarConteudos() {
+      setCarregando(true);
+      setErro("");
+
+      try {
+        const dados = await listarConteudos();
+
+        if (!Array.isArray(dados)) {
+          throw new Error("Formato de resposta inválido.");
+        }
+
+        setConteudos(dados);
+      } catch (error) {
+        setErro(
+          error.response?.data?.mensagem ||
+          "Não foi possível carregar os conteúdos."
+        );
+      } finally {
+        setCarregando(false);
       }
-
-      const dados = await resposta.json();
-      setConteudos(dados);
-    } catch (error) {
-      setErro(error.message);
-    } finally {
-      setCarregando(false);
     }
-  }
 
-  buscarConteudos();
-}, []);
+    buscarConteudos();
+  }, []);
 
   return (
     <div className="conteudos-page">
       <header className="conteudos-header">
-        
-<button
-  type="button"
-  className="menu-icon"
-  onClick={() => navigate("/dashboard")}
-  aria-label="Voltar ao Dashboard"
->
-  ☰
-</button>
-
+        <button
+          type="button"
+          className="menu-icon"
+          onClick={() => navigate("/dashboard")}
+          aria-label="Voltar ao Dashboard"
+        >
+          ☰
+        </button>
 
         <div className="header-logo">
           <img src={logoEcoWeb} alt="EcoWeb" />
@@ -58,24 +63,28 @@ useEffect(() => {
 
         <section className="conteudos-lista">
           {carregando ? (
-  <p>Carregando conteúdos...</p>
-) : erro ? (
-  <p role="alert">{erro}</p>
-) : conteudos.length === 0 ? (
-  <p>Nenhum conteúdo cadastrado ainda.</p>
-) : (
-  conteudos.map((conteudo) => (
-    <article className="conteudo-card" key={conteudo.id_conteudo}>
-      <div className="conteudo-imagem reciclagem">🌱</div>
+            <p role="status">Carregando conteúdos...</p>
+          ) : erro ? (
+            <p role="alert">{erro}</p>
+          ) : conteudos.length === 0 ? (
+            <p>Nenhum conteúdo cadastrado ainda.</p>
+          ) : (
+            conteudos.map((conteudo) => (
+              <article
+                className="conteudo-card"
+                key={conteudo.id}
+              >
+                <div className="conteudo-imagem reciclagem">
+                  🌱
+                </div>
 
-      <div className="conteudo-info">
-        <h2>{conteudo.titulo}</h2>
-        <p>{conteudo.descricao}</p>
-      </div>
-    </article>
-  ))
-)}
-
+                <div className="conteudo-info">
+                  <h2>{conteudo.titulo}</h2>
+                  <p>{conteudo.descricao}</p>
+                </div>
+              </article>
+            ))
+          )}
         </section>
 
         <section className="dica-sustentavel">
