@@ -1,16 +1,43 @@
 import "./Dashboard.css";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
 import { listarAcoes } from "../services/acaoService";
 import { listarConteudos } from "../services/conteudoService";
+import { obterMensagemErro } from "../utils/mensagens";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const [totalAcoes, setTotalAcoes] = useState(0);
   const [totalConteudos, setTotalConteudos] = useState(0);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState(
+    location.state?.mensagemSucesso || ""
+  );
+
+  useEffect(() => {
+    if (location.state?.mensagemSucesso) {
+      setSucesso(location.state.mensagemSucesso);
+
+      navigate(location.pathname, {
+        replace: true,
+        state: null
+      });
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  useEffect(() => {
+    if (!sucesso) return;
+
+    const temporizador = setTimeout(() => {
+      setSucesso("");
+    }, 5000);
+
+    return () => clearTimeout(temporizador);
+  }, [sucesso]);
 
   useEffect(() => {
     async function carregarDashboard() {
@@ -32,8 +59,10 @@ function Dashboard() {
 
       } catch (error) {
         setErro(
-          error.response?.data?.mensagem ||
-          "Não foi possível carregar os dados do Dashboard."
+          obterMensagemErro(
+            error,
+            "Não foi possível carregar os dados do Dashboard."
+          )
         );
       } finally {
         setCarregando(false);
@@ -66,6 +95,21 @@ function Dashboard() {
       <main className="dashboard-content">
         <h1>Bem-vindo ao EcoWeb!</h1>
 
+        {sucesso && (
+          <p
+            role="status"
+            style={{
+              color: "#166534",
+              backgroundColor: "#dcfce7",
+              padding: "12px",
+              borderRadius: "8px",
+              textAlign: "center"
+            }}
+          >
+            ✓ {sucesso}
+          </p>
+        )}
+
         {carregando && (
           <p role="status">
             Carregando dados do Dashboard...
@@ -92,7 +136,11 @@ function Dashboard() {
           </strong>
         </section>
 
-        {erro && <p role="alert">{erro}</p>}
+        {erro && (
+          <p role="alert" style={{ color: "#b91c1c" }}>
+            {erro}
+          </p>
+        )}
 
         <section className="impacto-resumo">
           <div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
 import { listarConteudos } from "../services/conteudoService";
+import { obterMensagemErro } from "../utils/mensagens";
 
 function Conteudos() {
   const navigate = useNavigate();
@@ -10,29 +11,32 @@ function Conteudos() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  useEffect(() => {
-    async function buscarConteudos() {
-      setCarregando(true);
-      setErro("");
+  async function buscarConteudos() {
+    setCarregando(true);
+    setErro("");
 
-      try {
-        const dados = await listarConteudos();
+    try {
+      const dados = await listarConteudos();
 
-        if (!Array.isArray(dados)) {
-          throw new Error("Formato de resposta inválido.");
-        }
-
-        setConteudos(dados);
-      } catch (error) {
-        setErro(
-          error.response?.data?.mensagem ||
-          "Não foi possível carregar os conteúdos."
-        );
-      } finally {
-        setCarregando(false);
+      if (!Array.isArray(dados)) {
+        throw new Error("Formato de resposta inválido.");
       }
-    }
 
+      setConteudos(dados);
+
+    } catch (error) {
+      setErro(
+        obterMensagemErro(
+          error,
+          "Não foi possível carregar os conteúdos."
+        )
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
     buscarConteudos();
   }, []);
 
@@ -61,11 +65,44 @@ function Conteudos() {
           <p>Aprenda e pratique a sustentabilidade!</p>
         </section>
 
-        <section className="conteudos-lista">
+        <section
+          className="conteudos-lista"
+          aria-busy={carregando}
+        >
           {carregando ? (
-            <p role="status">Carregando conteúdos...</p>
+            <p role="status">
+              Carregando conteúdos...
+            </p>
           ) : erro ? (
-            <p role="alert">{erro}</p>
+            <div>
+              <p
+                role="alert"
+                style={{
+                  color: "#b91c1c",
+                  backgroundColor: "#fee2e2",
+                  padding: "12px",
+                  borderRadius: "8px"
+                }}
+              >
+                {erro}
+              </p>
+
+              <button
+                type="button"
+                onClick={buscarConteudos}
+                style={{
+                  backgroundColor: "#28643c",
+                  color: "#ffffff",
+                  padding: "10px 20px",
+                  border: "none",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  marginTop: "12px"
+                }}
+              >
+                Tentar novamente
+              </button>
+            </div>
           ) : conteudos.length === 0 ? (
             <p>Nenhum conteúdo cadastrado ainda.</p>
           ) : (

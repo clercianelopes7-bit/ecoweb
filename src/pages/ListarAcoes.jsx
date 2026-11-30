@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listarAcoes } from "../services/acaoService";
+import { obterMensagemErro } from "../utils/mensagens";
 
 function ListarAcoes() {
   const [acoes, setAcoes] = useState([]);
@@ -7,10 +8,12 @@ function ListarAcoes() {
   const [filtroImpacto, setFiltroImpacto] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
 
-  async function carregarAcoes() {
+  async function carregarAcoes(atualizacaoManual = false) {
     setCarregando(true);
     setErro("");
+    setSucesso("");
 
     try {
       const dados = await listarAcoes();
@@ -20,12 +23,17 @@ function ListarAcoes() {
       }
 
       setAcoes(dados);
+
+      if (atualizacaoManual) {
+        setSucesso("Lista de ações atualizada com sucesso!");
+      }
+
     } catch (error) {
       setErro(
-        error.response?.data?.mensagem ||
-        (error.response || error.request
-          ? "Não foi possível carregar as ações."
-          : error.message)
+        obterMensagemErro(
+          error,
+          "Não foi possível carregar as ações."
+        )
       );
     } finally {
       setCarregando(false);
@@ -35,6 +43,16 @@ function ListarAcoes() {
   useEffect(() => {
     carregarAcoes();
   }, []);
+
+  useEffect(() => {
+    if (!sucesso) return;
+
+    const temporizador = setTimeout(() => {
+      setSucesso("");
+    }, 5000);
+
+    return () => clearTimeout(temporizador);
+  }, [sucesso]);
 
   const acoesFiltradas = acoes.filter((acao) => {
     const descricao = String(acao.descricao || "");
@@ -62,6 +80,7 @@ function ListarAcoes() {
       }}
     >
       <h1>🌱 Ações Sustentáveis</h1>
+
       <p>Confira as ações registradas na plataforma EcoWeb.</p>
 
       <div
@@ -108,7 +127,7 @@ function ListarAcoes() {
 
         <button
           type="button"
-          onClick={carregarAcoes}
+          onClick={() => carregarAcoes(true)}
           disabled={carregando}
         >
           {carregando ? "Carregando..." : "Atualizar lista"}
@@ -120,8 +139,30 @@ function ListarAcoes() {
       )}
 
       {erro && (
-        <p role="alert" style={{ color: "#ffb3b3" }}>
+        <p
+          role="alert"
+          style={{
+            color: "#b91c1c",
+            backgroundColor: "#fee2e2",
+            padding: "12px",
+            borderRadius: "8px"
+          }}
+        >
           {erro}
+        </p>
+      )}
+
+      {sucesso && (
+        <p
+          role="status"
+          style={{
+            color: "#166534",
+            backgroundColor: "#dcfce7",
+            padding: "12px",
+            borderRadius: "8px"
+          }}
+        >
+          ✓ {sucesso}
         </p>
       )}
 

@@ -4,6 +4,10 @@ import { useState } from "react";
 import logoEcoWeb from "../assets/Logo-ecoweb.png.jpeg";
 import { realizarLogin } from "../services/usuarioService";
 import { validarLogin } from "../utils/validacoes";
+import {
+  obterMensagemErro,
+  obterMensagemSucesso
+} from "../utils/mensagens";
 
 function Login() {
   const navigate = useNavigate();
@@ -49,12 +53,22 @@ function Login() {
         })
       );
 
-      navigate("/dashboard");
+      navigate("/dashboard", {
+        replace: true,
+        state: {
+          mensagemSucesso: obterMensagemSucesso(
+            dados,
+            "Login realizado com sucesso!"
+          )
+        }
+      });
 
     } catch (error) {
       setErro(
-        error.response?.data?.mensagem ||
-        "Não foi possível realizar o login. Tente novamente."
+        obterMensagemErro(
+          error,
+          "Não foi possível realizar o login. Tente novamente."
+        )
       );
     } finally {
       setCarregando(false);
@@ -76,7 +90,6 @@ function Login() {
           noValidate
           aria-busy={carregando}
         >
-
           <div className="login-field">
             <label htmlFor="email">Email</label>
             <input
@@ -123,7 +136,6 @@ function Login() {
           >
             Criar conta
           </button>
-
         </form>
       </div>
     </div>
